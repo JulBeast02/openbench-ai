@@ -19,7 +19,7 @@
     {"completion_cost_per_1k_tokens": 0.0},
     {"currency": "USD"}
   ],
-  "llama 3.2 (local)": [
+  "llama3.2": [
     {"prompt_cost_per_1k_tokens" : 0.0},
     {"completion_cost_per_1k_tokens": 0.0}
   ]
