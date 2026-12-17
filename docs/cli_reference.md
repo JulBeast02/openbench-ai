@@ -121,10 +121,10 @@ Export an existing JSON evaluation or comparison result into CSV or Markdown.
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `--input` | yes |  |  |  |
-| `--format` | yes |  | `csv`, `markdown`, `json` |  |
-| `--mode` |  | `individual` | `individual`, `aggregate` |  |
-| `--output` | yes |  |  |  |
+| `--input` | yes |  |  | JSON evaluation or comparison result file to export. |
+| `--format` | yes |  | `csv`, `markdown`, `json` | Format of the exported report. |
+| `--mode` |  | `individual` | `individual`, `aggregate` | CSV rows of an evaluation result: one per item (individual) or one per metric (aggregate) (default: individual). Not used for other formats or comparisons. |
+| `--output` | yes |  |  | Path of the report file to write. |
 
 ## `openbench run`
 
@@ -362,7 +362,7 @@ List registered metrics and where they come from.
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `--format` |  | `text` | `text`, `json` |  |
+| `--format` |  | `text` | `text`, `json` | Output format (default: text). |
 
 ## `openbench plugins`
 
@@ -374,7 +374,7 @@ Discover and list installed plugins (this imports them).
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `--format` |  | `text` | `text`, `json` |  |
+| `--format` |  | `text` | `text`, `json` | Output format (default: text). |
 
 ## `openbench providers`
 
@@ -422,7 +422,7 @@ Clear all cached responses.
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `--cache-dir` |  |  |  |  |
+| `--cache-dir` |  |  |  | Response cache directory (default: .openbench_cache in the current directory). |
 
 ## `openbench cache prune`
 
@@ -434,7 +434,7 @@ Remove cached responses matching an age, provider, and/or model filter.
 | `--provider` |  |  |  | Remove entries belonging to provider NAME. |
 | `--model` |  |  |  | Remove entries belonging to model NAME. |
 | `--dry-run` |  |  |  | Only report what would be removed. |
-| `--cache-dir` |  |  |  |  |
+| `--cache-dir` |  |  |  | Response cache directory (default: .openbench_cache in the current directory). |
 
 ## `openbench cache stats`
 
@@ -442,7 +442,7 @@ Show what is in the cache: entries per provider and model, and how old they are.
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `--cache-dir` |  |  |  |  |
+| `--cache-dir` |  |  |  | Response cache directory (default: .openbench_cache in the current directory). |
 | `--format` |  | `json` | `json`, `text` | Output format (default: json). |
 
 ## `openbench analyze` *(v0.4.0)*

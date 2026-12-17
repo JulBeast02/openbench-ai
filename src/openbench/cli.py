@@ -417,10 +417,30 @@ def build_parser() -> argparse.ArgumentParser:
         "export",
         help="Export an existing JSON evaluation or comparison result into CSV or Markdown.",
     )
-    export_parser.add_argument("--input", required=True, type=str)
-    export_parser.add_argument("--format", required=True, choices=["csv", "markdown", "json"])
-    export_parser.add_argument("--mode", choices=["individual", "aggregate"], default="individual")
-    export_parser.add_argument("--output", required=True, type=str)
+    export_parser.add_argument(
+        "--input",
+        required=True,
+        type=str,
+        help="JSON evaluation or comparison result file to export.",
+    )
+    export_parser.add_argument(
+        "--format",
+        required=True,
+        choices=["csv", "markdown", "json"],
+        help="Format of the exported report.",
+    )
+    export_parser.add_argument(
+        "--mode",
+        choices=["individual", "aggregate"],
+        default="individual",
+        help=(
+            "CSV rows of an evaluation result: one per item (individual) or one per metric "
+            "(aggregate) (default: individual). Not used for other formats or comparisons."
+        ),
+    )
+    export_parser.add_argument(
+        "--output", required=True, type=str, help="Path of the report file to write."
+    )
 
     # 9. run (v0.3.0 new: Execute a model provider on a dataset and record an experiment run)
     run_parser = subparsers.add_parser(
@@ -1070,11 +1090,15 @@ def build_parser() -> argparse.ArgumentParser:
     met_parser = subparsers.add_parser("metrics", help="v0.5.0: list built-in and plugin metrics.")
     met_sub = met_parser.add_subparsers(dest="metrics_action")
     met_list = met_sub.add_parser("list", help="List registered metrics and where they come from.")
-    met_list.add_argument("--format", choices=["text", "json"], default="text")
+    met_list.add_argument(
+        "--format", choices=["text", "json"], default="text", help="Output format (default: text)."
+    )
     plug_parser = subparsers.add_parser("plugins", help="v0.5.0: list installed OpenBench plugins.")
     plug_sub = plug_parser.add_subparsers(dest="plugins_action")
     plug_list = plug_sub.add_parser("list", help="Discover and list installed plugins (this imports them).")
-    plug_list.add_argument("--format", choices=["text", "json"], default="text")
+    plug_list.add_argument(
+        "--format", choices=["text", "json"], default="text", help="Output format (default: text)."
+    )
 
     # 11. providers (v0.3.0 new: list, check)
     prov_parser = subparsers.add_parser(
@@ -1167,7 +1191,12 @@ def build_parser() -> argparse.ArgumentParser:
     cache_subparsers = cache_parser.add_subparsers(dest="cache_action")
 
     cache_clear_p = cache_subparsers.add_parser("clear", help="Clear all cached responses.")
-    cache_clear_p.add_argument("--cache-dir", type=str, default=None)
+    cache_clear_p.add_argument(
+        "--cache-dir",
+        type=str,
+        default=None,
+        help="Response cache directory (default: .openbench_cache in the current directory).",
+    )
 
     cache_prune_p = cache_subparsers.add_parser(
         "prune",
@@ -1201,13 +1230,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="Remove entries belonging to model NAME.",
     )
     cache_prune_p.add_argument("--dry-run", action="store_true", help="Only report what would be removed.")
-    cache_prune_p.add_argument("--cache-dir", type=str, default=None)
+    cache_prune_p.add_argument(
+        "--cache-dir",
+        type=str,
+        default=None,
+        help="Response cache directory (default: .openbench_cache in the current directory).",
+    )
 
     cache_stats_p = cache_subparsers.add_parser(
         "stats",
         help="Show what is in the cache: entries per provider and model, and how old they are.",
     )
-    cache_stats_p.add_argument("--cache-dir", type=str, default=None)
+    cache_stats_p.add_argument(
+        "--cache-dir",
+        type=str,
+        default=None,
+        help="Response cache directory (default: .openbench_cache in the current directory).",
+    )
     cache_stats_p.add_argument("--format", choices=["json", "text"], default="json", help="Output format (default: json).")
 
     # 13. analyze (v0.4.0 new: paired comparison / repeated-run variability of stored results)
