@@ -301,18 +301,18 @@ v0.5.0: convert a local benchmark file (QA or multiple choice) into an OpenBench
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `input` | yes |  |  |  |
-| `--format` | yes |  | `qa-jsonl`, `qa-csv`, `qa-json`, `mcq-jsonl`, `mcq-csv`, `mcq-json` |  |
-| `--category` | yes |  |  |  |
-| `--output` | yes |  |  |  |
-| `--id-prefix` |  |  |  |  |
+| `input` | yes |  |  | Benchmark file to convert (a local JSONL, CSV or JSON file). |
+| `--format` | yes |  | `qa-jsonl`, `qa-csv`, `qa-json`, `mcq-jsonl`, `mcq-csv`, `mcq-json` | Layout of the input: question/answer pairs (qa-*) or multiple choice (mcq-*), as JSON lines, CSV with a header row, or one JSON file. |
+| `--category` | yes |  |  | Category written on every record; also the ID prefix unless --id-prefix is set. |
+| `--output` | yes |  |  | Path of the JSONL dataset to write (an existing file needs --overwrite). |
+| `--id-prefix` |  |  |  | Prefix of the record IDs (default: the category). |
 | `--source` |  |  |  | Where the benchmark comes from (recorded in metadata). |
 | `--license` |  |  |  | The benchmark's licence (recorded in metadata). |
-| `--difficulty` |  |  | `easy`, `medium`, `hard` |  |
-| `--question-field` |  | `question` |  |  |
-| `--answer-field` |  | `answer` |  |  |
-| `--id-field` |  | `id` |  |  |
-| `--overwrite` |  |  |  |  |
+| `--difficulty` |  |  | `easy`, `medium`, `hard` | Difficulty recorded in every record's metadata (default: none). |
+| `--question-field` |  | `question` |  | Input field or column that holds the question (default: question). |
+| `--answer-field` |  | `answer` |  | Input field or column that holds the answer; for multiple choice a letter, a 0-based index or the text of the right choice (default: answer). |
+| `--id-field` |  | `id` |  | Input field or column with each row's own ID, used after the prefix; rows without one are numbered by position (default: id). |
+| `--overwrite` |  |  |  | Replace the --output file if it already exists. |
 
 ## `openbench audit-contamination`
 
@@ -320,13 +320,13 @@ v0.5.0: read-only check of word n-gram overlap between a dataset and a reference
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `dataset_path` | yes |  |  |  |
+| `dataset_path` | yes |  |  | Dataset file or directory to audit. |
 | `--corpus` | yes |  |  | A text, Markdown, JSON, JSONL or CSV file, or a directory of them. |
-| `--ngram` |  | `13` |  |  |
-| `--threshold` |  | `0.5` |  |  |
-| `--min-words` |  | `8` |  |  |
+| `--ngram` |  | `13` |  | Length in words of the n-grams compared with the corpus (default: 13; at least 2). |
+| `--threshold` |  | `0.5` |  | Flag a record when the share of a field's n-grams found in the corpus reaches this value, in (0, 1] (default: 0.5). |
+| `--min-words` |  | `8` |  | Fields with fewer words than this are skipped; shorter than --ngram but at least this long are checked with n-grams of their own length (default: 8). |
 | `--fields` |  | `['prompt', 'expected_answer']` | `prompt`, `expected_answer` | Dataset fields to check for n-gram overlap (default: prompt expected_answer). |
-| `--output` |  |  |  |  |
+| `--output` |  |  |  | Write the audit report to this file instead of printing it; without --format, a .json or .csv name picks that format. |
 | `--format` |  |  | `json`, `markdown`, `csv` | Audit report format. Defaults to Markdown unless --output ends in .json or .csv. |
 
 ## `openbench dataset-card`
