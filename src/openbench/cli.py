@@ -1437,6 +1437,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     pa.add_argument("--elo", action="store_true", help="Also report Elo ratings (relative; see limitations).")
     pa.add_argument(
+        "--ratings",
+        choices=["bradley-terry"],
+        default=None,
+        help="v0.6.0: include maximum-likelihood Bradley-Terry ratings in JSON and Markdown "
+        "(not CSV). Ties count as half a win.",
+    )
+    pa.add_argument(
         "--compare-metric",
         type=str,
         default=None,
@@ -3151,7 +3158,8 @@ def _handle_preferences(args: argparse.Namespace) -> int:
             print(f"  [{e['code']}] {e.get('file', '')}:{e.get('line')}: {e['message']}", file=sys.stderr)
         return 1
     analysis = prefs.PreferenceAnalyzer(keys, analysis_seed=args.seed, confidence_level=args.confidence_level,
-                                        resamples=args.resamples).analyze(report.annotations, elo=args.elo)
+                                        resamples=args.resamples).analyze(report.annotations, elo=args.elo,
+                                                                          ratings=getattr(args, "ratings", None))
     analysis["validation_warnings"] = report.warnings
     if getattr(args, "compare_metric", None):
         try:
