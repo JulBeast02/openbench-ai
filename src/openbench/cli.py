@@ -1361,9 +1361,18 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     pc_src = pc.add_mutually_exclusive_group(required=True)
-    pc_src.add_argument("--runs", nargs=2, default=None, metavar=("RUN_A", "RUN_B"))
-    pc_src.add_argument("--results", nargs=2, default=None, metavar=("EVAL_A", "EVAL_B"))
-    pc.add_argument("--experiments-dir", type=str, default=None)
+    pc_src.add_argument(
+        "--runs", nargs=2, default=None, metavar=("RUN_A", "RUN_B"),
+        help="Two run IDs to pair, looked up under --experiments-dir.",
+    )
+    pc_src.add_argument(
+        "--results", nargs=2, default=None, metavar=("EVAL_A", "EVAL_B"),
+        help="Two evaluation result files to compare.",
+    )
+    pc.add_argument(
+        "--experiments-dir", type=str, default=None,
+        help="Directory holding the runs named by --runs (default: experiments).",
+    )
     pc.add_argument("--seed", type=int, default=0, help="Preference-order seed (default 0).")
     pc.add_argument("--output", required=True, type=str, help="Output directory for tasks.jsonl.")
     pc.add_argument("--key-output", type=str, default=None, help="Key file path (default OUTPUT/tasks.key.json).")
@@ -1380,10 +1389,19 @@ def build_parser() -> argparse.ArgumentParser:
             "openbench preferences validate --key prefs/tasks.key.json --annotations annotator_a.jsonl annotator_b.jsonl --format json",
         ),
     )
-    pv.add_argument("--key", required=True, type=str)
-    pv.add_argument("--annotations", required=True, nargs="+")
+    pv.add_argument(
+        "--key", required=True, type=str,
+        help="Preference task key for agreement with people.",
+    )
+    pv.add_argument(
+        "--annotations", required=True, nargs="+",
+        help="Annotation files to check against the key.",
+    )
     pv.add_argument("--annotators", type=str, default=None, help="Optional roster file (one annotator ID per line).")
-    pv.add_argument("--format", choices=["text", "json"], default="text")
+    pv.add_argument(
+        "--format", choices=["text", "json"], default="text",
+        help="Output format (default: text).",
+    )
     pa = pref_sub.add_parser(
         "analyze",
         help="Analyse validated annotations (win rates, agreement, optional Elo).",
@@ -1393,12 +1411,30 @@ def build_parser() -> argparse.ArgumentParser:
             "openbench preferences analyze --key prefs/tasks.key.json --annotations prefs/annotations.jsonl --elo --output preference-report.md",
         ),
     )
-    pa.add_argument("--key", required=True, nargs="+")
-    pa.add_argument("--annotations", required=True, nargs="+")
-    pa.add_argument("--annotators", type=str, default=None)
-    pa.add_argument("--seed", type=int, default=0)
-    pa.add_argument("--confidence-level", type=float, default=0.95)
-    pa.add_argument("--resamples", type=int, default=10_000)
+    pa.add_argument(
+        "--key", required=True, nargs="+",
+        help="One or more preference task key files; several pairs are analysed together.",
+    )
+    pa.add_argument(
+        "--annotations", required=True, nargs="+",
+        help="Validated human annotation files for that key.",
+    )
+    pa.add_argument(
+        "--annotators", type=str, default=None,
+        help="Optional roster file (one annotator ID per line).",
+    )
+    pa.add_argument(
+        "--seed", type=int, default=0,
+        help="Bootstrap resampling seed (default: 0).",
+    )
+    pa.add_argument(
+        "--confidence-level", type=float, default=0.95,
+        help="Confidence interval level between 0.5 and 0.999 (default: 0.95).",
+    )
+    pa.add_argument(
+        "--resamples", type=int, default=10_000,
+        help="Number of bootstrap resamples (default: 10000).",
+    )
     pa.add_argument("--elo", action="store_true", help="Also report Elo ratings (relative; see limitations).")
     pa.add_argument(
         "--compare-metric",
@@ -1414,7 +1450,10 @@ def build_parser() -> argparse.ArgumentParser:
         metavar=("EVAL_A", "EVAL_B"),
         help="v0.5.0: evaluation files for models A and B when the key was built from --results.",
     )
-    pa.add_argument("--output", type=str, default=None)
+    pa.add_argument(
+        "--output", type=str, default=None,
+        help="Write the report to this file instead of stdout.",
+    )
     pa.add_argument(
         "--format", choices=["json", "markdown", "csv"], default=None,
         help="Report format. If omitted, infer it from --output (.md, .markdown, .csv, or .json). "

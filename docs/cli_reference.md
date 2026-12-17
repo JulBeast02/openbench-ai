@@ -485,9 +485,9 @@ Create blind A/B tasks (tasks.jsonl) and a separate key file.
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `--runs` |  |  |  |  |
-| `--results` |  |  |  |  |
-| `--experiments-dir` |  |  |  |  |
+| `--runs` |  |  |  | Two run IDs to pair, looked up under --experiments-dir. |
+| `--results` |  |  |  | Two evaluation result files to compare. |
+| `--experiments-dir` |  |  |  | Directory holding the runs named by --runs (default: experiments). |
 | `--seed` |  | `0` |  | Preference-order seed (default 0). |
 | `--output` | yes |  |  | Output directory for tasks.jsonl. |
 | `--key-output` |  |  |  | Key file path (default OUTPUT/tasks.key.json). |
@@ -502,10 +502,10 @@ Validate completed annotation files against a task key.
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `--key` | yes |  |  |  |
-| `--annotations` | yes |  |  |  |
+| `--key` | yes |  |  | Preference task key for agreement with people. |
+| `--annotations` | yes |  |  | Annotation files to check against the key. |
 | `--annotators` |  |  |  | Optional roster file (one annotator ID per line). |
-| `--format` |  | `text` | `text`, `json` |  |
+| `--format` |  | `text` | `text`, `json` | Output format (default: text). |
 
 ## `openbench preferences analyze` *(v0.4.0)*
 
@@ -513,15 +513,15 @@ Analyse validated annotations (win rates, agreement, optional Elo).
 
 | Argument | Required | Default | Choices | Help |
 | :--- | :---: | :--- | :--- | :--- |
-| `--key` | yes |  |  |  |
-| `--annotations` | yes |  |  |  |
-| `--annotators` |  |  |  |  |
-| `--seed` |  | `0` |  |  |
-| `--confidence-level` |  | `0.95` |  |  |
-| `--resamples` |  | `10000` |  |  |
+| `--key` | yes |  |  | One or more preference task key files; several pairs are analysed together. |
+| `--annotations` | yes |  |  | Validated human annotation files for that key. |
+| `--annotators` |  |  |  | Optional roster file (one annotator ID per line). |
+| `--seed` |  | `0` |  | Bootstrap resampling seed (default: 0). |
+| `--confidence-level` |  | `0.95` |  | Confidence interval level between 0.5 and 0.999 (default: 0.95). |
+| `--resamples` |  | `10000` |  | Number of bootstrap resamples (default: 10000). |
 | `--elo` |  |  |  | Also report Elo ratings (relative; see limitations). |
 | `--compare-metric` |  |  |  | v0.5.0: report how often this metric picks the same winner as the human majority. |
 | `--experiments-dir` |  |  |  | v0.5.0: where the key's runs are stored. |
 | `--metric-results` |  |  |  | v0.5.0: evaluation files for models A and B when the key was built from --results. |
-| `--output` |  |  |  |  |
+| `--output` |  |  |  | Write the report to this file instead of stdout. |
 | `--format` |  |  | `json`, `markdown`, `csv` | Report format. If omitted, infer it from --output (.md, .markdown, .csv, or .json). Stdout and filenames without a recognized extension default to JSON. |

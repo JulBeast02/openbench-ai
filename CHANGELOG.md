@@ -72,6 +72,7 @@ On the `main` branch, not yet on PyPI. Help texts mark these options with `v0.6.
 - Help text for the `serve`, `dataset-card` and `judge` cache options, in `--help` and `docs/cli_reference.md` (#348, #356).
 - Help text for the `rank` and `plan` options, in `--help` and `docs/cli_reference.md` (#353, #361). `rank --ids-file` now says the file can be plain text with one ID per line or a JSON array.
 - Help text for the remaining `judge` options in `--help` and `docs/cli_reference.md` (#372).
+- Help text for the `preferences` subcommand options (`create`, `validate`, and `analyze`) in `--help` and `docs/cli_reference.md` (#379).
 - Help text for the remaining 13 `analyze` options, in `--help` and the CLI reference (#378, #389).
 - Help text for `rank --metric` and `plan --format`, a clearer note on when `runs resume` needs `--api-key-env`, and a `doctor` description that matches what it checks (#370, #383).
 - Help text for the `history list`, `show` and `compare` options and arguments, in `--help` and `docs/cli_reference.md` (#340, #396).
