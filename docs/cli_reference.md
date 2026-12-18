@@ -223,8 +223,8 @@ Compare two or more experiment runs by their RUN_IDs.
 | :--- | :---: | :--- | :--- | :--- |
 | `run_ids` | yes |  |  | Two or more experiment run IDs. |
 | `--experiments-dir` |  |  |  | Directory holding the experiment runs (default: experiments). |
-| `--output` |  |  |  | Write the comparison to this file (.json, .csv or .md); default: print it. |
-| `--format` |  | `text` | `text`, `json`, `markdown`, `csv` | Output format when printing the comparison (default: text). |
+| `--output` |  |  |  | Write the comparison to this file (.json, .csv, .md, .html or .htm); default: print it. |
+| `--format` |  | `text` | `text`, `json`, `markdown`, `csv`, `html` | Output format (default: infer from --output, otherwise text). v0.6.0: html writes a self-contained report with tokens and estimated cost. |
 
 ## `openbench rank`
 

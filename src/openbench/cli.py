@@ -750,13 +750,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--output",
         type=str,
         default=None,
-        help="Write the comparison to this file (.json, .csv or .md); default: print it.",
+        help="Write the comparison to this file (.json, .csv, .md, .html or .htm); default: print it.",
     )
     runs_compare_p.add_argument(
         "--format",
-        choices=["text", "json", "markdown", "csv"],
+        choices=["text", "json", "markdown", "csv", "html"],
         default="text",
-        help="Output format when printing the comparison (default: text).",
+        help="Output format (default: infer from --output, otherwise text). "
+             "v0.6.0: html writes a self-contained report with tokens and estimated cost.",
     )
 
     # v0.5.0: rank, plan, judge
@@ -2707,20 +2708,35 @@ def _handle_runs(args: argparse.Namespace) -> int:
             print(f"Error: {exc}", file=sys.stderr)
             return 1
 
+        report_format = args.format
+        if report_format == "text" and args.output:
+            report_format = _format_from_output_extension(
+                args.output, ("markdown", "json", "csv", "html"),
+            )
+        if report_format == "html":
+            from openbench.html_report import render_run_comparison_html
+
+            usage = [
+                (rid, *_performance_lines(manager.load_performance(rid))) for rid in args.run_ids
+            ]
+            report = render_run_comparison_html(comparison, usage)
+            _write_or_print(report, args.output, "Run comparison (html)")
+            return 0
+
         if args.output:
             out_p = Path(args.output)
-            if out_p.suffix.lower() == ".json":
+            if report_format == "json":
                 ReportGenerator.save_json(comparison, out_p)
-            elif out_p.suffix.lower() == ".csv":
+            elif report_format == "csv":
                 ReportGenerator.save_csv(comparison, out_p)
             else:
                 ReportGenerator.save_markdown(comparison, out_p)
             print(f"Saved run comparison report to: {out_p}")
             return 0
 
-        if args.format == "json":
+        if report_format == "json":
             print(ReportGenerator.to_json(comparison))
-        elif args.format == "csv":
+        elif report_format == "csv":
             sys.stdout.write(ReportGenerator.to_csv(comparison).replace("\r\n", "\n"))
         else:
             print(ReportGenerator.comparison_to_markdown(comparison))

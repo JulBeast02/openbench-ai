@@ -14,7 +14,9 @@ import html
 import math
 from typing import Any
 
+from openbench.comparison import ComparisonResult
 from openbench.reporting_v040 import REPORT_DOC_LINKS, _cluster_cells, fmt, fmt_ci, fmt_p
+from openbench.security import redact_sensitive_data
 
 CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
 
@@ -371,6 +373,62 @@ def render_paired_html(p: dict[str, Any]) -> str:
         )
     out.append(_provenance(p.get("provenance")))
     return _page("OpenBench paired comparison", "".join(out))
+
+
+def render_run_comparison_html(
+    comparison: ComparisonResult, usage: list[tuple[str, str, str]],
+) -> str:
+    """Render stored runs with their formatted token and cost lines in input order."""
+    metrics = comparison.metrics_compared
+    headers = ["Run", "Model", "Version", "Evaluated / Total", "Missing", *metrics]
+    rows = []
+    for model, (run_id, _, _) in zip(comparison.models, usage, strict=True):
+        scores = [model.metric_scores.get(metric) for metric in metrics]
+        rows.append([
+            run_id, model.model_name, model.model_version,
+            f"{model.evaluated_items} / {model.total_dataset_items}", model.missing_responses_count,
+            *[f"{s * 100:.2f}% ({s:.4f})" if s is not None else "N/A" for s in scores],
+        ])
+
+    title = f"Run comparison: {comparison.dataset_name}"
+    body = [
+        f"<h1>{esc(title)}</h1>",
+        f"<p>{esc(len(rows))} runs · {esc(comparison.total_dataset_items)} test cases · "
+        f"{esc(comparison.comparison_timestamp)}</p>",
+    ]
+    for warning in comparison.warnings:
+        body.append(f'<p class="warn">Warning: {esc(redact_sensitive_data(warning))}</p>')
+    body.extend([
+        "<h2>Model Comparison Table</h2>",
+        _table(headers, rows, numeric=set(range(3, len(headers)))),
+        "<h2>Tokens and estimated cost</h2>",
+        _table(["Run", "Tokens", "Estimated cost"], [list(row) for row in usage]),
+        "<h2>Highest Score by Metric</h2>",
+        _table(
+            ["Metric", "Highest Score", "Margin Over Runner-Up", "Leading Model(s)"],
+            [
+                [
+                    name, f"{leader.highest_score * 100:.2f}% ({leader.highest_score:.4f})",
+                    "Tie (0.0000)" if len(leader.leading_models) > 1
+                    else f"+{leader.score_margin:.4f}",
+                    ", ".join(leader.leading_models),
+                ]
+                for name, leader in comparison.highest_by_metric.items()
+            ],
+            numeric={1, 2},
+        ),
+    ])
+    if comparison.relative_performance:
+        body.append("<h2>Relative Performance Summary</h2>")
+        body.extend(f"<p>{esc(line)}</p>" for line in comparison.relative_performance)
+    body.extend([
+        "<h2>Methodology &amp; Limitations</h2>",
+        f"<p>{esc(comparison.methodology_note)}</p>",
+        "<p>Keyword coverage measures lexical overlap only and does not imply semantic "
+        "correctness. Reference-based deterministic metrics do not capture stylistic quality "
+        "or open-ended reasoning depth.</p>",
+    ])
+    return _page(title, "".join(body))
 
 
 def render_ranking_html(p: dict[str, Any]) -> str:
