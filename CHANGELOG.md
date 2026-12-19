@@ -42,8 +42,6 @@ On the `main` branch, not yet on PyPI. Help texts mark these options with `v0.6.
 - **HTML report:** a "Failure-rate comparisons" table, matching the Markdown report (#265, #269).
 - **Pricing example file:** Added example `examples/pricing_example_2026-12.json` (dated, 2026-12-19) for `--pricing-file`, with a docs note and a test (#357).
 
-
-
 ### Changed
 - **`plan` no longer accepts `--discordance` together with `--pilot-runs`.** The pilot estimate used to replace a typed `--discordance` without a word; giving both is now a usage error with exit code 2 (#266, #270).
 - **A pricing file that repeats a model name or a field is now an error** (exit code 2, naming the key). Python's JSON reader kept the last copy without a word (#417).
