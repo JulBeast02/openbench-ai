@@ -1,7 +1,7 @@
 {
   "claudeSonnet5": {
-    "prompt_cost_per_1k_tokens" : 0.003,
-    "completion_cost_per_1k_tokens": 0.015,
+    "prompt_cost_per_1k_tokens" : 0.002,
+    "completion_cost_per_1k_tokens": 0.010,
     "currency": "USD"
   },
   "gpt-5.5": {
