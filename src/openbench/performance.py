@@ -92,8 +92,19 @@ def load_pricing_file(path: str | Path, model: str) -> PricingConfig:
     except UnicodeDecodeError:
         raise ConfigurationError(f"pricing file {pricing_path} is not valid UTF-8") from None
 
+    def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ConfigurationError(
+                    f"pricing file {pricing_path} repeats the key {key!r}; "
+                    "each model and each field may appear only once"
+                )
+            result[key] = value
+        return result
+
     try:
-        data = json.loads(raw)
+        data = json.loads(raw, object_pairs_hook=_reject_duplicate_keys)
     except json.JSONDecodeError as exc:
         raise ConfigurationError(
             f"pricing file {pricing_path} is not valid JSON: {exc.msg} "
@@ -177,9 +188,10 @@ class RequestTelemetry:
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     total_tokens: int | None = None
+    reasoning_tokens: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        data: dict[str, Any] = {
             "record_id": self.record_id,
             "category": self.category,
             "difficulty": self.difficulty,
@@ -196,6 +208,9 @@ class RequestTelemetry:
             "completion_tokens": self.completion_tokens,
             "total_tokens": self.total_tokens,
         }
+        if self.reasoning_tokens is not None:
+            data["reasoning_tokens"] = self.reasoning_tokens
+        return data
 
 
 @dataclass
@@ -344,6 +359,11 @@ class PerformanceMonitor:
             "total_tokens": total_tok if overall_source != "unavailable" else None,
             "tokens_per_second": tokens_per_sec,
         }
+        reasoning = [
+            t.reasoning_tokens for t in provider_reported_items if t.reasoning_tokens is not None
+        ]
+        if reasoning:
+            token_usage_summary["total_reasoning_tokens"] = sum(reasoning)
         if overall_source in {"locally_estimated", "mixed_provider_and_estimated"}:
             token_usage_summary["estimation_disclaimer"] = (
                 "Contains locally estimated token counts (~1.3 tokens/word heuristic); "
@@ -387,8 +407,12 @@ def format_performance_lines(perf: Any) -> tuple[str, str]:
         return "unavailable", "unavailable"
     tokens = (
         f"{usage['total_tokens']} total, {usage.get('total_prompt_tokens')} prompt, "
-        f"{usage.get('total_completion_tokens')} completion (source: {usage.get('source')})"
+        f"{usage.get('total_completion_tokens')} completion"
     )
+    reasoning = usage.get("total_reasoning_tokens")
+    if reasoning is not None:
+        tokens += f", of which {reasoning} reasoning"
+    tokens += f" (source: {usage.get('source')})"
     without_data = usage.get("unavailable_count")
     if isinstance(without_data, int) and not isinstance(without_data, bool) and without_data > 0:
         tokens += f"; {without_data} request(s) had no token data and are not counted"

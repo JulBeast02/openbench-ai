@@ -1,4 +1,4 @@
-"""`openbench runs compare` prints token usage and estimated cost in text/markdown terminal output."""
+"""`openbench runs compare` prints token usage and estimated cost in terminal and HTML reports."""
 
 from __future__ import annotations
 
@@ -127,3 +127,50 @@ def test_runs_compare_json_csv_and_output_file_unchanged(
     assert "Tokens and estimated cost" not in saved
     assert "## Model Comparison Table" in saved
     assert len(ExperimentManager(experiments_root=str(exp_dir)).list_runs()) == 2
+
+    for suffix in ("json", "csv"):
+        path = tmp_path / f"compare.{suffix}"
+        _compare_out(exp_dir, [id_a, id_b], capsys, "--output", str(path))
+        saved = path.read_text(encoding="utf-8")
+        if suffix == "json":
+            assert json.loads(saved)["models"] == payload["models"]
+        else:
+            assert saved.splitlines() == csv_out.splitlines()
+
+
+def test_runs_compare_html(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    exp_dir = tmp_path / "exp"
+    cache = tmp_path / "cache"
+    _, priced = _make_run(
+        exp_dir, cache, "mock-<script>&",
+        "--prompt-cost-per-1k", "0.5", "--completion-cost-per-1k", "1.5",
+    )
+    _, unpriced = _make_run(exp_dir, cache, "mock-b")
+    ids = [priced, unpriced]
+    markdown = _compare_out(exp_dir, ids, capsys, "--format", "markdown")
+    page = _compare_out(exp_dir, ids, capsys, "--format", "html")
+    assert page.startswith("<!doctype html>")
+    assert "Content-Security-Policy" in page and "default-src 'none'" in page
+    assert "mock-&lt;script&gt;&amp;" in page and "mock-b" in page
+    assert "<script" not in page.lower() and " src=" not in page.lower()
+    assert "Tokens and estimated cost" in page
+    comparison = ExperimentManager(experiments_root=str(exp_dir)).compare_runs(ids)
+    for rid, model in zip(ids, comparison.models, strict=True):
+        line = next(line for line in markdown.splitlines() if f"`{rid}`" in line)
+        tokens, cost = line.split("Tokens: ")[1].split(" | Estimated cost: ")
+        assert f"<td>{rid}</td><td>{tokens}</td><td>{cost}</td>" in page
+        row = page.split(f"<td>{rid}</td>", 1)[1].split("</tr>", 1)[0]
+        assert model.metric_scores
+        for score in model.metric_scores.values():
+            assert f"{score * 100:.2f}% ({score:.4f})" in row
+
+    for name in ("compare.html", "compare.htm", "compare.HTM"):
+        path = tmp_path / "reports" / name
+        _compare_out(exp_dir, ids, capsys, "--output", str(path))
+        saved = path.read_text(encoding="utf-8")
+        assert saved.startswith("<!doctype html>")
+        assert "mock-&lt;script&gt;&amp;" in saved and "USD" in saved
+
+    path = tmp_path / "report"
+    _compare_out(exp_dir, ids, capsys, "--format", "html", "--output", str(path))
+    assert path.read_text(encoding="utf-8").startswith("<!doctype html>")
