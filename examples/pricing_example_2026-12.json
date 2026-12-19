@@ -1,5 +1,5 @@
 {
-  "claudeSonnet5": {
+  "claudeSonnet5.5": {
     "prompt_cost_per_1k_tokens" : 0.002,
     "completion_cost_per_1k_tokens": 0.010,
     "currency": "USD"
