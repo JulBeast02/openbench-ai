@@ -66,6 +66,7 @@ openbench run --dataset datasets/reasoning/sample.jsonl --provider mock --model 
 - The run stops with exit code 2, before any request, when the file is missing, is not valid JSON, is not an object of objects, has no entry for the run's model (the message lists the keys the file does have), has a rate that is missing, not a number, negative, NaN or infinite, has an unknown key inside an entry (so a typo such as `currncy` fails instead of being ignored), or has an empty `currency`.
 - JSON only, so the core install keeps no new dependency.
 
+An example file of the expected format exists: [example_file](../examples/pricing_example_2026-12.json). These prices were checked at 2026-12-19. Prices change and the file is not kept up to date. The file serves as an example you could copy and edit, so you can add your own models. Make sure to update the prices of the models as well. OpenBench AI has no built-in prices, the file is only read when you pass it with `--pricing-fie`
 ---
 
 ## 4. Before and After a Run

@@ -33,6 +33,7 @@ On the `main` branch, not yet on PyPI. Help texts mark these options with `v0.6.
 - `--help` examples for six more commands (#56, #246).
 - **`providers list`** shows each provider's aliases, such as `openai` for `openai_compatible`, and `--format json` adds an `aliases` list (#324, #327).
 - **Dashboard runs table:** shows estimated cost per run ([dashboard: show estimated cost in the runs table #273](https://github.com/lakshaychhaba0001-sys/openbench-ai/issues/273)).
+- **Pricing example file:** Added example `examples/pricing_example_2026-12.json` (dated, 2026-12-19) for `--pricing-file`, with a docs note and a test (#357).
 
 ### Changed
 - `ExperimentManager.load_performance(run_id)` reads stored performance data for `runs compare`, the dashboard and Python callers (#305, #331, #342).
